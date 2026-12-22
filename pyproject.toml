@@ -17,6 +17,7 @@ dependencies = [
     "tiktoken>=0.14.0",
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.56.0",
+    "openai>=3.76.1",
 ]
 
 [project.scripts]

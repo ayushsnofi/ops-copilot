@@ -2,9 +2,9 @@
 
 ## Severity levels
 
-| Severity | Definition                                                                   | Examples                                                              |
-| -------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Low      | A single tenant or non-critical channel is degraded. No revenue impact.      | Free-plan tenant hits quota, expired push tokens for one tenant.      |
+| Severity | Definition                                                                   | Examples                            |
+| -------- | ---------------------------------------------------------------------------- | ----------------------------------- |
+| Low      | A single tenant or non-critical channel is degraded. No revenue impact.      | Free-plan tenant hits quota, expired push tokens for one tenant. |
 | Medium   | A paying tenant is affected, or a non-critical feature is down for all.      | Template render error on a promo template, email bounce spike.        |
 | High     | Transactional messages are failing, or a provider is fully down.             | SMS provider outage, SES account suspension, OTP delivery failures.   |
 | Critical | All channels are down, or a data-loss event is in progress.                  | Database unreachable, DLQ overflow with message loss, full platform outage. |
