@@ -32,7 +32,7 @@ class LLMResponse:
 class LLMClient:
     """Provider Agnostic LLM Client. Switch provider by chaning .env"""
 
-    def __init__(self, model=None, temperature=0.2, max_tokens=1024, timeout=30.0, max_retries= 3):
+    def __init__(self, model=None, temperature=0.2, max_tokens=1024, timeout=30.0, max_retries= 3,on_call=None):
         self.model= model or os.environ["LLM_MODEL"]
         self.temperature = temperature
         self.max_tokens = max_tokens
@@ -43,6 +43,7 @@ class LLMClient:
             max_retries=0,
             api_key=os.environ["LLM_API_KEY"]
         )        
+        self.on_call:on_call
 
 
     def _messages(self,messages,system):
@@ -62,22 +63,34 @@ class LLMClient:
                 time.sleep(delay)
 
 
-    def generate(self,messages,system=None,**overrides) -> LLMResponse:
-        start=time.perf_counter()
-        resp=self._with_retries(lambda:self._client.chat.completions.create(
-            model=self.model,
-            messages=self._messages(messages,system),
-            temperature=overrides.get("temperature",self.temperature),
-            max_tokens=overrides.get("max_tokens",self.max_tokens),
-        )) 
-        usage=resp.usage
-        return LLMResponse(
+    def generate(self, messages, system=None, endpoint=None, **overrides) -> LLMResponse:
+        start = time.perf_counter()
+        try:
+            resp = self._with_retries(lambda: self._client.chat.completions.create(
+                model=self.model,
+                messages=self._messages(messages, system),
+                temperature=overrides.get("temperature", self.temperature),
+                max_tokens=overrides.get("max_tokens", self.max_tokens),
+            ))
+        except Exception as e:
+            if self.on_call:
+                self.on_call(endpoint=endpoint, model=self.model, ok=False,
+                            error=type(e).__name__,
+                            latency_ms=int((time.perf_counter() - start) * 1000))
+            raise
+        usage = resp.usage
+        result = LLMResponse(
             text=resp.choices[0].message.content or "",
             model=self.model,
-            input_token=usage.prompt_tokens if usage else 0,
-            output_token=usage.completion_tokens if usage else 0,
-            latency_ms=int((time.perf_counter()-start)*1000),
+            input_tokens=usage.prompt_tokens if usage else 0,
+            output_tokens=usage.completion_tokens if usage else 0,
+            latency_ms=int((time.perf_counter() - start) * 1000),
         )
+        if self.on_call:
+            self.on_call(endpoint=endpoint, model=result.model,
+                        input_tokens=result.input_tokens, output_tokens=result.output_tokens,
+                        latency_ms=result.latency_ms, ok=True)
+        return result
 
     def stream(self,messages,system=None,**overrides)-> Iterator[str]:
         stream=self._with_retries(lambda : self._client.chat.completions.create(
