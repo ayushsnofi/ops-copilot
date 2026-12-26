@@ -9,7 +9,7 @@ llm=LLMClient()
 # )
 
 # print("TEXT:",r.text)
-# print(f"MODEL:{r.model} | in: {r.input_token} | out: {r.output_token} | {r.latency_ms} ms")
+# print(f"MODEL:{r.model} | in: {r.input_tokens} | out: {r.output_tokens} | {r.latency_ms} ms")
 
 #2. Per-call overrides
 
