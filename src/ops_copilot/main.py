@@ -8,6 +8,7 @@ import os
 import psycopg
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from ops_copilot.ask_data import ask_question
 
 load_dotenv()
 app = FastAPI(title="Ops Copilot")
@@ -43,3 +44,11 @@ def chat(req:ChatRequest,llm: LLMClient=Depends(get_llm)):
             yield f"data: {json.dumps({'delta':piece})}\n\n"
         yield "data: [Done]\n\n"
     return StreamingResponse(events(),media_type="text/event-stream")
+
+
+class AskRequest(BaseModel):
+    question:str=Field(min_length=3,max_length=500)
+
+@app.post("/ask-data")
+def ask_data(req:AskRequest,llm: LLMClient=Depends(get_llm)):
+    return ask_question(req.question,llm)

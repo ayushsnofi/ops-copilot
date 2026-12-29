@@ -25,8 +25,8 @@ RETRYABLE=(
 class LLMResponse:
     text : str
     model : str
-    input_token : int
-    output_token : int
+    input_tokens : int
+    output_tokens : int
     latency_ms : int
 
 class LLMClient:
@@ -43,7 +43,7 @@ class LLMClient:
             max_retries=0,
             api_key=os.environ["LLM_API_KEY"]
         )        
-        self.on_call:on_call
+        self.on_call=on_call
 
 
     def _messages(self,messages,system):

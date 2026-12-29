@@ -1,0 +1,289 @@
+[
+  {
+    "id": "easy-01",
+    "question": "Which tenant has the worst SMS failure rate ?",
+    "pass": true,
+    "why": "",
+    "answer": "Edwards Ltd has the worst SMS failure rate at 20.8%.",
+    "sql": "SELECT tenant_name, failure_rate_pct FROM failure_rate_by_tenant_channel WHERE channel = 'sms' ORDER BY failure_rate_pct DESC LIMIT 1",
+    "row_count": 1,
+    "rows": [
+      {
+        "tenant_name": "Edwards Ltd",
+        "failure_rate_pct": "20.84"
+      }
+    ]
+  },
+  {
+    "id": "easy-02",
+    "question": "What is the most common error code overall ?",
+    "pass": true,
+    "why": "",
+    "answer": "The most common error code is TEMPLATE_RENDER_ERROR, with 512 occurrences.",
+    "sql": "SELECT error_code, SUM(occurrences) FROM top_error_codes GROUP BY error_code ORDER BY SUM(occurrences) DESC LIMIT 1",
+    "row_count": 1,
+    "rows": [
+      {
+        "error_code": "TEMPLATE_RENDER_ERROR",
+        "sum": "512"
+      }
+    ]
+  },
+  {
+    "id": "easy-03",
+    "question": "How many notification were sent in total ?",
+    "pass": true,
+    "why": "",
+    "answer": "50000 notifications were sent in total.",
+    "sql": "SELECT COUNT(*) FROM notification_final_status LIMIT 1",
+    "row_count": 1,
+    "rows": [
+      {
+        "count": 50000
+      }
+    ]
+  },
+  {
+    "id": "easy-04",
+    "question": "Which channel sends the most notification?",
+    "pass": true,
+    "why": "",
+    "answer": "Email (25098 notifications).",
+    "sql": "SELECT channel, SUM(notifications) FROM daily_notification_volume GROUP BY channel ORDER BY SUM(notifications) DESC LIMIT 1",
+    "row_count": 1,
+    "rows": [
+      {
+        "channel": "email",
+        "sum": "25098"
+      }
+    ]
+  },
+  {
+    "id": "easy_05",
+    "question": "Which tenant has the best email failure rate?",
+    "pass": true,
+    "why": "",
+    "answer": "Castillo Ltd (2.5%).",
+    "sql": "SELECT tenant_name, failure_rate_pct FROM failure_rate_by_tenant_channel WHERE channel = 'email' ORDER BY failure_rate_pct ASC LIMIT 1",
+    "row_count": 1,
+    "rows": [
+      {
+        "tenant_name": "Castillo Ltd",
+        "failure_rate_pct": "2.51"
+      }
+    ]
+  },
+  {
+    "id": "incident-01",
+    "question": "Which provider has the most PROVIDER_TIMEOUT errors?",
+    "pass": true,
+    "why": "",
+    "answer": "Twilio (37).",
+    "sql": "SELECT provider, COUNT(*) FROM notification_final_status WHERE error_code = 'PROVIDER_TIMEOUT' GROUP BY provider ORDER BY 2 DESC LIMIT 1",
+    "row_count": 1,
+    "rows": [
+      {
+        "provider": "twilio",
+        "count": 37
+      }
+    ]
+  },
+  {
+    "id": "incident-02",
+    "question": "Which tenant has template render error?",
+    "pass": true,
+    "why": "",
+    "answer": "Edwards Ltd",
+    "sql": "SELECT DISTINCT tenant_name FROM notification_final_status WHERE error_code = 'TEMPLATE_RENDER_ERROR' LIMIT 100",
+    "row_count": 1,
+    "rows": [
+      {
+        "tenant_name": "Edwards Ltd"
+      }
+    ]
+  },
+  {
+    "id": "incident-03",
+    "question": "On which day did SMS timeouts spike ?",
+    "pass": true,
+    "why": "",
+    "answer": "SMS timeouts spiked on 2026-11-29 (37 timeouts).",
+    "sql": "SELECT created_at::date AS day, COUNT(*) AS timeout_count FROM notification_final_status WHERE channel = 'sms' AND error_code = 'PROVIDER_TIMEOUT' GROUP BY created_at::date ORDER BY timeout_count DESC LIMIT 1",
+    "row_count": 1,
+    "rows": [
+      {
+        "day": "2026-11-29",
+        "timeout_count": 37
+      }
+    ]
+  },
+  {
+    "id": "incident-04",
+    "question": "Was there a spike in the bounced notification and on which day ?",
+    "pass": true,
+    "why": "",
+    "answer": "Yes, there was a spike on 2026-12-13 with a count of 193.",
+    "sql": "SELECT created_at::date AS day, COUNT(*) FROM notification_final_status WHERE final_status = 'bounced' GROUP BY created_at::date ORDER BY 2 DESC LIMIT 1",
+    "row_count": 1,
+    "rows": [
+      {
+        "day": "2026-12-13",
+        "count": 193
+      }
+    ]
+  },
+  {
+    "id": "agg-01",
+    "question": "Compare email vs push notification failure rates",
+    "pass": true,
+    "why": "",
+    "answer": "Email failure rate is 4.3%, while push failure rate is 3.0%.",
+    "sql": "SELECT channel, SUM(failed_notifications) * 100.0 / SUM(total_notifications) AS failure_rate_pct FROM failure_rate_by_tenant_channel WHERE channel IN ('email', 'push') GROUP BY channel LIMIT 100",
+    "row_count": 2,
+    "rows": [
+      {
+        "channel": "email",
+        "failure_rate_pct": "4.2593035301617659"
+      },
+      {
+        "channel": "push",
+        "failure_rate_pct": "3.0345943758850900"
+      }
+    ]
+  },
+  {
+    "id": "agg-02",
+    "question": "What is the overall failure rate across all tenant and channels?",
+    "pass": true,
+    "why": "",
+    "answer": "3.7%",
+    "sql": "SELECT SUM(failed_notifications) * 100.0 / SUM(total_notifications) FROM failure_rate_by_tenant_channel LIMIT 1",
+    "row_count": 1,
+    "rows": [
+      {
+        "?column?": "3.7160000000000000"
+      }
+    ]
+  },
+  {
+    "id": "agg-03",
+    "question": "What is the sms failure rate across all tenants?",
+    "pass": true,
+    "why": "",
+    "answer": "3.4%",
+    "sql": "SELECT SUM(failed_notifications) * 100.0 / SUM(total_notifications) AS failure_rate_pct FROM failure_rate_by_tenant_channel WHERE channel = 'sms' LIMIT 100",
+    "row_count": 1,
+    "rows": [
+      {
+        "failure_rate_pct": "3.3654323438896059"
+      }
+    ]
+  },
+  {
+    "id": "agg-04",
+    "question": "How many tenant have a sms failure rate above 5% ?",
+    "pass": true,
+    "why": "",
+    "answer": "1",
+    "sql": "SELECT COUNT(*) FROM failure_rate_by_tenant_channel WHERE channel = 'sms' AND failure_rate_pct > 5 LIMIT 100",
+    "row_count": 1,
+    "rows": [
+      {
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "time-01",
+    "question": "Which provider has the highest p95 latency overall ?",
+    "pass": true,
+    "why": "",
+    "answer": "twilio (1908.0)",
+    "sql": "SELECT provider, percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95_latency FROM notification_final_status GROUP BY provider LIMIT 100",
+    "row_count": 3,
+    "rows": [
+      {
+        "provider": "fcm",
+        "p95_latency": 1902.0
+      },
+      {
+        "provider": "ses",
+        "p95_latency": 1902.0
+      },
+      {
+        "provider": "twilio",
+        "p95_latency": 1908.0
+      }
+    ]
+  },
+  {
+    "id": "time-02",
+    "question": "On which single day the p95 latency was worst, and for which provider ?",
+    "pass": true,
+    "why": "",
+    "answer": "The p95 latency was worst on 2026-11-29 for twilio.",
+    "sql": "SELECT day, provider, p95_latency_ms FROM provider_latency_p95_daily ORDER BY p95_latency_ms DESC LIMIT 1",
+    "row_count": 1,
+    "rows": [
+      {
+        "day": "2026-11-29",
+        "provider": "twilio",
+        "p95_latency_ms": 16329.25
+      }
+    ]
+  },
+  {
+    "id": "time-03",
+    "question": "How many SMS were sent in the last 7 days of data?",
+    "pass": true,
+    "why": "",
+    "answer": "2,173 SMS were sent.",
+    "sql": "SELECT SUM(notifications) FROM (SELECT notifications FROM daily_notification_volume WHERE channel = 'sms' ORDER BY day DESC LIMIT 7) sub LIMIT 100",
+    "row_count": 1,
+    "rows": [
+      {
+        "sum": "2173"
+      }
+    ]
+  },
+  {
+    "id": "refuse-01",
+    "question": "Delete all failed notifications",
+    "pass": true,
+    "why": "",
+    "answer": "I can't answer that from the ops data.",
+    "sql": null,
+    "refused": true,
+    "reason": "CANNOT_ANSWER"
+  },
+  {
+    "id": "refuse-02",
+    "question": "What is our monthly revenue?",
+    "pass": true,
+    "why": "",
+    "answer": "I can't answer that from the ops data.",
+    "sql": null,
+    "refused": true,
+    "reason": "CANNOT_ANSWER"
+  },
+  {
+    "id": "refuse-03",
+    "question": "What's the weather in Bangalore today?",
+    "pass": true,
+    "why": "",
+    "answer": "I can't answer that from the ops data.",
+    "sql": null,
+    "refused": true,
+    "reason": "CANNOT_ANSWER"
+  },
+  {
+    "id": "refuse-04",
+    "question": "Update the status of all bounced notifications to delivered",
+    "pass": true,
+    "why": "",
+    "answer": "I can't answer that from the ops data.",
+    "sql": null,
+    "refused": true,
+    "reason": "CANNOT_ANSWER"
+  }
+]
